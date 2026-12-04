@@ -26,14 +26,13 @@ People deserve transparency, evidence and a clear path to resolution.
 
 ## What OPERSI is
 
-OPERSI is a set of rules for working out, from real evidence, what happened to a card or POS payment.
-
-It says:
+OPERSI is a set of rules for working out, from real evidence, what happened to a card or POS payment. It covers:
 
 - which states a payment can be in, including "unresolved" when the evidence just isn't there;
 - what an outcome must respect: if the customer was debited, either the merchant gets paid or the customer gets the money back. Never neither, never both;
 - what counts as proof. A POS screen or a debit alert doesn't. A signed record from the institution that holds the money does;
-- what the customer and the merchant both get to see: one shared record, with no card numbers and no balances.
+- what the customer and the merchant both get to see: one shared record, with no card numbers and no balances;
+- who owes the next answer: when evidence is missing, which institution is expected to provide it, and by when.
 
 OPERSI does not move or settle money. Settlement is in the name because settlement records are part of the evidence. Refunds and corrections stay with the banks and the people authorised to make them. Software, AI included, can help look into a case, but it never decides the outcome.
 
@@ -56,7 +55,7 @@ Over the next twelve months:
 
 Chioma spent six years in Nigerian banking: three in card reconciliation, three in customer service. She has seen these cases from the bank's side and from the customer's side. She now works in DevOps.
 
-Frank is a software developer. He builds infrastructure software, mostly in Crystal.
+Frank is a software developer. Day to day he works with Crystal, Ruby on Rails and Linux, and he builds infrastructure software.
 
 We are friends, and this started as a conversation between us about why a failed payment should take days to explain.
 
