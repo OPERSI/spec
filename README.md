@@ -29,7 +29,7 @@ People deserve transparency, evidence and a clear path to resolution.
 OPERSI is a set of rules for working out, from real evidence, what happened to a card or POS payment. It covers:
 
 - which states a payment can be in, including "unresolved" when the evidence just isn't there;
-- what an outcome must respect: if the customer was debited, either the merchant gets paid or the customer gets the money back. Never neither, never both;
+- what the verified final outcome must respect: if the customer was debited, in the end either the merchant gets paid or the customer gets the money back. Never neither, never both;
 - what counts as proof. A POS screen or a debit alert doesn't. A signed record from the institution that holds the money does;
 - what the customer and the merchant both get to see: one shared record, with no card numbers and no balances;
 - who owes the next answer: when evidence is missing, which institution is expected to provide it, and by when.
