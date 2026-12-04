@@ -104,7 +104,7 @@ Flags never change money on their own. They tell an authorised person where to l
 
 ## Rules
 
-Rule 1: never neither, never both. If the customer was debited for a payment attempt, the attempt MUST end with either the merchant credited or the customer reversed or refunded. It MUST NOT end with neither. It MUST NOT end with both the merchant credited and the customer reversed or refunded for the same money. If the evidence shows either situation, the attempt MUST carry the `needs_correction` flag.
+Rule 1: never neither, never both. If the customer was debited for a payment attempt, the attempt MUST end with either the merchant credited or the customer credited back through a confirmed reversal or refund. It MUST NOT end with neither. It MUST NOT end with both the merchant credited and the customer reversed or refunded for the same money. If the evidence shows either situation, the attempt MUST carry the `needs_correction` flag.
 
 Rule 2: one purchase, one payment. When two or more successful attempts appear to belong to the same purchase, the system SHOULD give each of them the `possible_duplicate` flag. Because it cannot know for certain that two attempts belong to one purchase, it MUST NOT treat the flag as a conclusion. A person confirms.
 
