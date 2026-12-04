@@ -8,7 +8,7 @@ In card reconciliation, most of the cases Chioma handled came down to one questi
 
 It is an early draft. It has definitions and rules, nothing more. None of it has been built or tested with a real bank yet, and we say so where it matters.
 
-We tried to keep it readable. A merchant, a reconciliation officer and a developer should be able to read the same rule and agree on what it means.
+We tried to keep it readable: a merchant, a reconciliation officer and a developer should be able to read the same rule and agree on what it means.
 
 ## The problem in one paragraph
 
@@ -49,7 +49,7 @@ Here is what the evidence says, one record at a time, and what OPERSI concludes 
 
 - First attempt, 14:02. Amaka's bank has placed a hold of ₦8,500. The POS screen said DECLINED, but a screen is not evidence of what happened to money. A reversal was requested, but Amaka's bank never answered it. State: `pending`.
 - Second attempt, 14:03. Another hold of ₦8,500. State: `pending`.
-- Next day, settlement. The pharmacy is credited for both attempts, and Amaka's bank posts both debits. Both attempts are now `successful`. The unanswered reversal request stays in the record.
+- Next day, settlement. The pharmacy is credited for both attempts, and Amaka's bank posts both debits. Both attempts are now `successful`. The unanswered reversal request stays in the record, with Amaka's bank named as the institution that owes the answer.
 - Rule 2 applies: same terminal, same amount, 61 seconds apart. OPERSI flags a possible duplicate payment. It does not decide. A person at the bank confirms that both attempts were for one purchase, and the correction follows the normal rules.
 
 Now change one detail. Suppose the settlement records show the pharmacy was credited only for the second attempt. Then the first attempt is a case of "debited but not credited", and Rule 1 applies: the money must go back to Amaka. If no institution establishes the outcome within the time limit, the attempt becomes `unresolved` and is escalated.
@@ -66,7 +66,7 @@ A purchase is what the customer meant to buy. One purchase may involve several p
 
 An evidence record is a statement by one institution about one event: an account debited, a merchant credited, a reversal posted.
 
-The shared record is what OPERSI produces for each payment attempt: the evidence found, the state reached, and what is still missing.
+The shared record is what OPERSI produces for each payment attempt: the evidence found, the state reached, the rules triggered, what is still missing, and who is expected to provide it.
 
 ## States
 
@@ -89,6 +89,8 @@ An attempt MUST NOT leave `pending` without the evidence its new state requires.
 Three states are final outcomes: `successful`, `failed` and `reversed`. Two are not: `pending` and `disputed`, which must still move to a final outcome. `unresolved` is not an outcome either. It means the time ran out and the case has been escalated to people who can establish what happened.
 
 If funds were held and then released without any debit being posted, the attempt is `failed`.
+
+When an attempt is `pending`, `disputed` or `unresolved`, the shared record MUST say why: which evidence is missing or contradictory, and which rule applies.
 
 ## Flags
 
@@ -150,15 +152,18 @@ This is what the shared record for Amaka's first attempt could look like, the da
     "currency": "NGN"
   },
   "evidence": [
-    {"type": "funds_held", "from": "issuer", "time": "2026-11-12T14:02:10+01:00", "signature": "valid"},
-    {"type": "pos_displayed_declined", "from": "terminal", "time": "2026-11-12T14:02:41+01:00", "signature": "none"},
-    {"type": "reversal_requested", "from": "acquirer", "time": "2026-11-12T14:02:42+01:00", "signature": "valid"},
-    {"type": "merchant_credited", "from": "settlement", "time": "2026-11-13T09:15:00+01:00", "signature": "valid"},
-    {"type": "debit_posted", "from": "issuer", "time": "2026-11-13T09:40:00+01:00", "signature": "valid"}
+    {"id": "ev-1", "type": "funds_held", "from": "issuer", "time": "2026-11-12T14:02:10+01:00", "signature": "valid"},
+    {"id": "ev-2", "type": "pos_displayed_declined", "from": "terminal", "time": "2026-11-12T14:02:41+01:00", "signature": "none"},
+    {"id": "ev-3", "type": "reversal_requested", "from": "acquirer", "time": "2026-11-12T14:02:42+01:00", "signature": "valid"},
+    {"id": "ev-4", "type": "merchant_credited", "from": "settlement", "time": "2026-11-13T09:15:00+01:00", "signature": "valid"},
+    {"id": "ev-5", "type": "debit_posted", "from": "issuer", "time": "2026-11-13T09:40:00+01:00", "signature": "valid"}
   ],
-  "open_items": ["reversal_request_unanswered"],
   "state": "successful",
+  "rules_triggered": ["rule_2"],
   "flags": ["possible_duplicate"],
+  "open_items": [
+    {"missing": "reversal_response", "expected_from": "issuer", "due": "to be defined from CBN rules"}
+  ],
   "linked_attempts": ["000000123457"],
   "deadline": "to be defined from CBN rules"
 }
@@ -166,9 +171,19 @@ This is what the shared record for Amaka's first attempt could look like, the da
 
 The record holds no card number and no account balance. The customer and the merchant see the same record. All values here are invented.
 
+## Who owes the next answer
+
+In real cases, the customer's bank and the merchant's bank often refer the matter to each other, and the case drags on for weeks because nobody can say who should act next.
+
+So for every piece of evidence that is missing, the shared record MUST say which institution is expected to provide it and, where a time limit applies, by when. If that time passes, everyone looking at the record can see who has not answered.
+
+OPERSI cannot make an institution act. Time limits and penalties are set by regulators such as the Central Bank of Nigeria. What it can do is show, to everyone, who is holding the next answer.
+
 ## Trusting the evidence
 
 Each evidence record SHOULD carry the identity of the institution that produced it, a reliable timestamp, and a digital signature, so that anyone can check the record was not changed. How institutions would sign records, and how their keys would be trusted, is the hardest open question in this project.
+
+The same evidence record can arrive more than once, for example when a message is resent after a timeout. It MUST count once. Each evidence record therefore needs its own identifier, so that a repeat can be recognised.
 
 ## Privacy
 
