@@ -78,7 +78,7 @@ Every payment attempt is in exactly one of these states.
 
 `failed`: the customer was not debited.
 
-`reversed`: the customer was debited, the debit was reversed or refunded, and the merchant was not credited, or the credit was returned.
+`reversed`: the customer was debited, a reversal or refund was confirmed and the money is back in the customer's account, and the merchant was not credited, or the credit was returned.
 
 `disputed`: evidence records contradict each other.
 
@@ -120,7 +120,7 @@ A merchant credit is proven by a settlement record from the acquirer or the sett
 
 A decline is proven by the bank's authorisation response together with the absence of a debit posting. A DECLINED screen does not prove it, as Amaka's first attempt shows.
 
-A reversal is proven by a reversal posting from the customer's bank. A reversal request only proves that someone asked.
+A reversal is proven by a reversal posting from the customer's bank. A reversal request only proves that someone asked. See the three steps of a reversal below.
 
 A switch response proves that a message passed through the switch. It says nothing about what happened to the money.
 
@@ -137,6 +137,16 @@ A customer can experience the money as gone already at step 1. So the shared rec
 This is how it worked in the Nigerian bank where Chioma did card reconciliation: customer debits appear in the bank's records. When the reconciliation reports from NIBSS or the relevant switch arrive, the transactions are reconciled and matching entries are posted to the bank's internal accounts. From there, a failed transaction is credited back to the customer, and for a successful one the merchant is credited and no refund is due.
 
 Not every Nigerian POS transaction necessarily follows the same authorisation and posting sequence, and there is no standard figure yet for how long an unreleased hold lasts. Both must be checked against bank ledger records, card scheme rules and the settlement process before this part of the specification is final.
+
+## The three steps of a reversal
+
+A reversal is easy to confuse in the same way. OPERSI keeps three steps apart.
+
+1. Reversal requested. The terminal, the acquirer or the switch asks for the payment to be reversed, for example after a timeout. This only proves that someone asked.
+2. Reversal confirmed. The customer's bank accepts the request and records the reversal in its ledger.
+3. Customer credited. The money is back where the customer can use it: the hold is released, or the posted debit is credited back.
+
+Only step 3 means the customer has the money back. A request without a confirmation stays an open item, with the customer's bank named as the institution that owes the answer.
 
 ## The shared record
 
@@ -164,12 +174,11 @@ This is what the shared record for Amaka's first attempt could look like, the da
   "open_items": [
     {"missing": "reversal_response", "expected_from": "issuer", "due": "to be defined from CBN rules"}
   ],
-  "linked_attempts": ["000000123457"],
-  "deadline": "to be defined from CBN rules"
+  "linked_attempts": ["000000123457"]
 }
 ```
 
-The record holds no card number and no account balance. The customer and the merchant see the same record. All values here are invented.
+The record holds no card number and no account balance. The customer and the merchant see the same record. Each due date sits with the missing item it belongs to. All values here are invented.
 
 ## Who owes the next answer
 
@@ -184,6 +193,8 @@ OPERSI cannot make an institution act. Time limits and penalties are set by regu
 Each evidence record SHOULD carry the identity of the institution that produced it, a reliable timestamp, and a digital signature, so that anyone can check the record was not changed. How institutions would sign records, and how their keys would be trusted, is the hardest open question in this project.
 
 The same evidence record can arrive more than once, for example when a message is resent after a timeout. It MUST count once. Each evidence record therefore needs its own identifier, so that a repeat can be recognised.
+
+A repeated record is not a new payment attempt. A repeat is the same record, from the same institution, with the same identifier. A new attempt, like Amaka's second payment, has its own authorisation and its own evidence. Repeated records are counted once; separate attempts are always kept apart. If two attempts may belong to the same purchase, Rule 2 flags them and a person decides.
 
 ## Privacy
 
