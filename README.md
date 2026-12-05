@@ -48,7 +48,7 @@ Over the next twelve months:
 
 1. A better version of the standard, after talking to people who handle failed payments every day.
 2. A way for banks, switches and settlement systems to sign the records they produce, with the customer's consent and through authorised channels such as the Central Bank of Nigeria's open banking framework.
-3. A formal model of the rules, to check they hold whatever order things fail in. NPCI does this for UPI in India.
+3. A formal model of the rules, to check they hold whatever order things fail in. NPCI, which runs India's UPI, has [written about this approach](https://www.npci.org.in/blog/building-reliable-distributed-systems-with-formal-modelling) for payment systems.
 4. An open simulator and a reference checker that use made-up payment records. Anyone can test a system against the rules, or recompute a payment's state from the same evidence, without touching real customer data.
 
 ## Who we are
