@@ -49,7 +49,7 @@ Here is what the evidence says, one record at a time, and what OPERSI concludes 
 
 - First attempt, 14:02. Amaka's bank has placed a hold of ₦8,500. The POS screen said DECLINED, but a screen is not evidence of what happened to money. A reversal was requested, but Amaka's bank never answered it. State: `pending`.
 - Second attempt, 14:03. Another hold of ₦8,500. State: `pending`.
-- Next day, settlement. The pharmacy is credited for both attempts, and Amaka's bank posts both debits. Both attempts are now `successful`. The unanswered reversal request stays in the record, with Amaka's bank named as the institution that owes the answer.
+- Next day, settlement. The pharmacy is credited for both attempts, and Amaka's bank posts both debits. Both attempts are now `successful`. The reversal request from 14:02 is still unanswered. Because the pharmacy was credited, the reversal must not be applied: if Amaka got the money back as well, Rule 1 would be broken (both) and the attempt would be flagged `needs_correction`. So the request stays in the record as an open item, with Amaka's bank named as the institution that owes the answer.
 - Rule 2 applies: same terminal, same amount, 61 seconds apart. OPERSI flags a possible duplicate payment. It does not decide. A person at the bank confirms that both attempts were for one purchase, and the correction follows the normal rules.
 
 Now change one detail. Suppose the settlement records show the pharmacy was credited only for the second attempt. Then the first attempt is a case of "debited but not credited", and Rule 1 applies: the money must go back to Amaka. If no institution establishes the outcome within the time limit, the attempt becomes `unresolved` and is escalated.
@@ -108,7 +108,7 @@ Rule 1: never neither, never both. If the customer was debited for a payment att
 
 Rule 2: one purchase, one payment. When two or more successful attempts appear to belong to the same purchase, the system SHOULD give each of them the `possible_duplicate` flag. Because it cannot know for certain that two attempts belong to one purchase, it MUST NOT treat the flag as a conclusion. A person confirms.
 
-Rule 3: a final answer in time. Every attempt MUST reach a final outcome within the applicable time limits, for example those set by the Central Bank of Nigeria. An attempt that does not becomes `unresolved` and MUST be escalated.
+Rule 3: a final answer in time. Every attempt MUST reach a final outcome within the applicable time limits, for example those set by the Central Bank of Nigeria (CBN). An attempt that does not becomes `unresolved` and MUST be escalated.
 
 Rule 4: evidence, not guesses. Outcomes MUST come from authenticated evidence and explicit rules. Software, including AI, MAY help read receipts, classify records or spot anomalies. It MUST NOT decide an outcome.
 
@@ -123,6 +123,10 @@ A decline is proven by the bank's authorisation response together with the absen
 A reversal is proven by a reversal posting from the customer's bank. A reversal request only proves that someone asked. See the three steps of a reversal below.
 
 A switch response proves that a message passed through the switch. It says nothing about what happened to the money.
+
+In every case, proof comes from the institution that holds the record, and the strongest proof is signed (see Trusting the evidence).
+
+The shared record can also list things that are not proof, such as what the POS screen showed, so that everyone can see them. They are kept for context. They never decide a state.
 
 ## Three things that are easy to confuse
 
@@ -208,7 +212,7 @@ Test data published with this project MUST be synthetic. Real customer records a
 
 Checking a few cases by hand is not enough. Real failures happen in orders nobody thought of.
 
-So the rules in this specification will be written as a formal model, a precise mathematical description of how a payment attempt can move between states. A model checker can then explore every order in which messages can be lost, delayed, repeated or reversed, and show whether any of them breaks a rule. This is the same approach NPCI uses for UPI, India's instant payment system.
+So the rules in this specification will be written as a formal model, a precise mathematical description of how a payment attempt can move between states. A model checker can then explore every order in which messages can be lost, delayed, repeated or reversed, and show whether any of them breaks a rule. NPCI, which runs UPI, India's instant payment system, has [written about using this approach](https://www.npci.org.in/blog/building-reliable-distributed-systems-with-formal-modelling) to check reconciliation and settlement protocols.
 
 The same cases will feed an open simulator with synthetic payment records, so that anyone can test a system against the rules without touching real customer data.
 
